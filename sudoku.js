@@ -136,25 +136,55 @@ class SudokuGame {
         this.board = [...this.solution];
         
         let cellsToRemove;
+        let minGivenPerRow;
+        let minGivenPerCol;
+        let minGivenPerBox;
+        
         switch (difficulty) {
             case 'easy':
-                cellsToRemove = 40;
+                cellsToRemove = 35;
+                minGivenPerRow = 4;
+                minGivenPerCol = 4;
+                minGivenPerBox = 3;
                 break;
             case 'medium':
-                cellsToRemove = 50;
+                cellsToRemove = 45;
+                minGivenPerRow = 3;
+                minGivenPerCol = 3;
+                minGivenPerBox = 2;
                 break;
             case 'hard':
-                cellsToRemove = 58;
+                cellsToRemove = 55;
+                minGivenPerRow = 2;
+                minGivenPerCol = 2;
+                minGivenPerBox = 1;
                 break;
             default:
-                cellsToRemove = 40;
+                cellsToRemove = 35;
+                minGivenPerRow = 4;
+                minGivenPerCol = 4;
+                minGivenPerBox = 3;
         }
+
+        const givenCounts = {
+            row: Array(9).fill(9),
+            col: Array(9).fill(9),
+            box: Array(9).fill(9)
+        };
 
         const indices = this.shuffleArray(Array.from({ length: 81 }, (_, i) => i));
         
         let removed = 0;
         for (const index of indices) {
             if (removed >= cellsToRemove) break;
+            
+            const row = Math.floor(index / 9);
+            const col = index % 9;
+            const box = Math.floor(row / 3) * 3 + Math.floor(col / 3);
+            
+            if (givenCounts.row[row] <= minGivenPerRow) continue;
+            if (givenCounts.col[col] <= minGivenPerCol) continue;
+            if (givenCounts.box[box] <= minGivenPerBox) continue;
             
             const temp = this.board[index];
             this.board[index] = 0;
@@ -164,10 +194,18 @@ class SudokuGame {
             
             if (solutions === 1) {
                 removed++;
+                givenCounts.row[row]--;
+                givenCounts.col[col]--;
+                givenCounts.box[box]--;
             } else {
                 this.board[index] = temp;
             }
         }
+
+        console.log(`难度: ${difficulty}, 移除数字: ${removed}, 剩余数字: ${81 - removed}`);
+        console.log(`每行最少数字: ${Math.min(...givenCounts.row)}`);
+        console.log(`每列最少数字: ${Math.min(...givenCounts.col)}`);
+        console.log(`每宫最少数字: ${Math.min(...givenCounts.box)}`);
 
         this.initialBoard = [...this.board];
     }
