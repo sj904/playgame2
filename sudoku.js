@@ -67,61 +67,6 @@ class SudokuGame {
         });
     }
 
-    generateSolution() {
-        const board = Array(81).fill(0);
-        this.solveSudoku(board);
-        return board;
-    }
-
-    solveSudoku(board) {
-        const emptyCell = this.findEmptyCell(board);
-        if (!emptyCell) return true;
-
-        const numbers = this.shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-        
-        for (const num of numbers) {
-            if (this.isValidPlacement(board, emptyCell, num)) {
-                board[emptyCell] = num;
-                
-                if (this.solveSudoku(board)) {
-                    return true;
-                }
-                
-                board[emptyCell] = 0;
-            }
-        }
-        
-        return false;
-    }
-
-    findEmptyCell(board) {
-        for (let i = 0; i < 81; i++) {
-            if (board[i] === 0) return i;
-        }
-        return null;
-    }
-
-    isValidPlacement(board, index, num) {
-        const row = Math.floor(index / 9);
-        const col = index % 9;
-
-        for (let i = 0; i < 9; i++) {
-            if (board[row * 9 + i] === num) return false;
-            if (board[i * 9 + col] === num) return false;
-        }
-
-        const boxRow = Math.floor(row / 3) * 3;
-        const boxCol = Math.floor(col / 3) * 3;
-        
-        for (let i = 0; i < 3; i++) {
-            for (let j = 0; j < 3; j++) {
-                if (board[(boxRow + i) * 9 + (boxCol + j)] === num) return false;
-            }
-        }
-
-        return true;
-    }
-
     shuffleArray(array) {
         const shuffled = [...array];
         for (let i = shuffled.length - 1; i > 0; i--) {
@@ -131,46 +76,118 @@ class SudokuGame {
         return shuffled;
     }
 
+    getSudokuTemplates() {
+        return [
+            [
+                5, 3, 4, 6, 7, 8, 9, 1, 2,
+                6, 7, 2, 1, 9, 5, 3, 4, 8,
+                1, 9, 8, 3, 4, 2, 5, 6, 7,
+                8, 5, 9, 7, 6, 1, 4, 2, 3,
+                4, 2, 6, 8, 5, 3, 7, 9, 1,
+                7, 1, 3, 9, 2, 4, 8, 5, 6,
+                9, 6, 1, 5, 3, 7, 2, 8, 4,
+                2, 8, 7, 4, 1, 9, 6, 3, 5,
+                3, 4, 5, 2, 8, 6, 1, 7, 9
+            ],
+            [
+                8, 1, 2, 7, 5, 3, 6, 4, 9,
+                9, 4, 3, 6, 8, 2, 1, 7, 5,
+                6, 7, 5, 4, 9, 1, 2, 8, 3,
+                1, 5, 4, 2, 3, 7, 8, 9, 6,
+                3, 6, 9, 8, 4, 5, 7, 2, 1,
+                2, 8, 7, 1, 6, 9, 5, 3, 4,
+                5, 2, 1, 9, 7, 4, 3, 6, 8,
+                4, 3, 8, 5, 2, 6, 9, 1, 7,
+                7, 9, 6, 3, 1, 8, 4, 5, 2
+            ],
+            [
+                4, 3, 5, 2, 6, 9, 7, 8, 1,
+                6, 8, 2, 5, 7, 1, 4, 9, 3,
+                1, 9, 7, 8, 3, 4, 5, 6, 2,
+                8, 2, 6, 1, 9, 5, 3, 4, 7,
+                3, 7, 4, 6, 8, 2, 9, 1, 5,
+                9, 5, 1, 7, 4, 3, 6, 2, 8,
+                5, 1, 9, 3, 2, 6, 8, 7, 4,
+                2, 4, 8, 9, 5, 7, 1, 3, 6,
+                7, 6, 3, 4, 1, 8, 2, 5, 9
+            ]
+        ];
+    }
+
+    transformBoard(board) {
+        let transformed = [...board];
+        
+        const numMap = this.shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        transformed = transformed.map(num => num === 0 ? 0 : numMap[num - 1]);
+        
+        for (let band = 0; band < 3; band++) {
+            const rows = this.shuffleArray([band * 3, band * 3 + 1, band * 3 + 2]);
+            const newRows = [];
+            for (let r of rows) {
+                newRows.push(...transformed.slice(r * 9, r * 9 + 9));
+            }
+            transformed.splice(band * 27, 27, ...newRows);
+        }
+        
+        for (let stack = 0; stack < 3; stack++) {
+            const cols = this.shuffleArray([stack * 3, stack * 3 + 1, stack * 3 + 2]);
+            const newBoard = Array(81).fill(0);
+            for (let row = 0; row < 9; row++) {
+                for (let col = 0; col < 9; col++) {
+                    let actualCol = col;
+                    if (col >= stack * 3 && col < stack * 3 + 3) {
+                        actualCol = cols[col - stack * 3];
+                    }
+                    newBoard[row * 9 + col] = transformed[row * 9 + actualCol];
+                }
+            }
+            transformed = newBoard;
+        }
+        
+        const bands = this.shuffleArray([0, 1, 2]);
+        const newBoard = [];
+        for (let band of bands) {
+            newBoard.push(...transformed.slice(band * 27, band * 27 + 27));
+        }
+        transformed = newBoard;
+        
+        const stacks = this.shuffleArray([0, 1, 2]);
+        const finalBoard = Array(81).fill(0);
+        for (let row = 0; row < 9; row++) {
+            for (let col = 0; col < 9; col++) {
+                const stack = Math.floor(col / 3);
+                const actualStack = stacks[stack];
+                const colInStack = col % 3;
+                const actualCol = actualStack * 3 + colInStack;
+                finalBoard[row * 9 + actualCol] = transformed[row * 9 + col];
+            }
+        }
+        
+        return finalBoard;
+    }
+
     generatePuzzle(difficulty) {
-        this.solution = this.generateSolution();
+        const templates = this.getSudokuTemplates();
+        const randomTemplate = templates[Math.floor(Math.random() * templates.length)];
+        
+        this.solution = this.transformBoard(randomTemplate);
         this.board = [...this.solution];
         
         let cellsToRemove;
-        let minGivenPerRow;
-        let minGivenPerCol;
-        let minGivenPerBox;
         
         switch (difficulty) {
             case 'easy':
-                cellsToRemove = 35;
-                minGivenPerRow = 4;
-                minGivenPerCol = 4;
-                minGivenPerBox = 3;
+                cellsToRemove = 30;
                 break;
             case 'medium':
-                cellsToRemove = 45;
-                minGivenPerRow = 3;
-                minGivenPerCol = 3;
-                minGivenPerBox = 2;
+                cellsToRemove = 40;
                 break;
             case 'hard':
-                cellsToRemove = 55;
-                minGivenPerRow = 2;
-                minGivenPerCol = 2;
-                minGivenPerBox = 1;
+                cellsToRemove = 50;
                 break;
             default:
-                cellsToRemove = 35;
-                minGivenPerRow = 4;
-                minGivenPerCol = 4;
-                minGivenPerBox = 3;
+                cellsToRemove = 30;
         }
-
-        const givenCounts = {
-            row: Array(9).fill(9),
-            col: Array(9).fill(9),
-            box: Array(9).fill(9)
-        };
 
         const indices = this.shuffleArray(Array.from({ length: 81 }, (_, i) => i));
         
@@ -180,52 +197,35 @@ class SudokuGame {
             
             const row = Math.floor(index / 9);
             const col = index % 9;
-            const box = Math.floor(row / 3) * 3 + Math.floor(col / 3);
             
-            if (givenCounts.row[row] <= minGivenPerRow) continue;
-            if (givenCounts.col[col] <= minGivenPerCol) continue;
-            if (givenCounts.box[box] <= minGivenPerBox) continue;
+            let rowCount = 0;
+            let colCount = 0;
+            let boxCount = 0;
             
-            const temp = this.board[index];
-            this.board[index] = 0;
-            
-            const testBoard = [...this.board];
-            const solutions = this.countSolutions(testBoard);
-            
-            if (solutions === 1) {
-                removed++;
-                givenCounts.row[row]--;
-                givenCounts.col[col]--;
-                givenCounts.box[box]--;
-            } else {
-                this.board[index] = temp;
+            for (let i = 0; i < 9; i++) {
+                if (this.board[row * 9 + i] !== 0) rowCount++;
+                if (this.board[i * 9 + col] !== 0) colCount++;
             }
+            
+            const boxRow = Math.floor(row / 3) * 3;
+            const boxCol = Math.floor(col / 3) * 3;
+            for (let i = 0; i < 3; i++) {
+                for (let j = 0; j < 3; j++) {
+                    if (this.board[(boxRow + i) * 9 + (boxCol + j)] !== 0) boxCount++;
+                }
+            }
+            
+            if (rowCount <= 3) continue;
+            if (colCount <= 3) continue;
+            if (boxCount <= 2) continue;
+            
+            this.board[index] = 0;
+            removed++;
         }
 
         console.log(`难度: ${difficulty}, 移除数字: ${removed}, 剩余数字: ${81 - removed}`);
-        console.log(`每行最少数字: ${Math.min(...givenCounts.row)}`);
-        console.log(`每列最少数字: ${Math.min(...givenCounts.col)}`);
-        console.log(`每宫最少数字: ${Math.min(...givenCounts.box)}`);
 
         this.initialBoard = [...this.board];
-    }
-
-    countSolutions(board) {
-        const emptyCell = this.findEmptyCell(board);
-        if (!emptyCell) return 1;
-
-        let count = 0;
-        for (let num = 1; num <= 9; num++) {
-            if (this.isValidPlacement(board, emptyCell, num)) {
-                board[emptyCell] = num;
-                count += this.countSolutions(board);
-                board[emptyCell] = 0;
-                
-                if (count > 1) return count;
-            }
-        }
-        
-        return count;
     }
 
     newGame() {
