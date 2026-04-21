@@ -39,6 +39,7 @@ class SudokuGame {
         document.getElementById('reset').addEventListener('click', () => this.resetBoard());
         document.getElementById('difficulty').addEventListener('change', (e) => {
             this.difficulty = e.target.value;
+            this.newGame();
         });
 
         document.querySelectorAll('.number-btn').forEach(btn => {
