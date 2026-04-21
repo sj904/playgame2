@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数独游戏</title>
+    <link rel="stylesheet" href="sudoku.css">
+</head>
+<body>
+    <div class="container">
+        <h1>数独游戏</h1>
+        
+        <div class="game-info">
+            <div class="difficulty-selector">
+                <label for="difficulty">难度：</label>
+                <select id="difficulty">
+                    <option value="easy">简单</option>
+                    <option value="medium">中等</option>
+                    <option value="hard">困难</option>
+                </select>
+            </div>
+            <div class="timer">
+                <span>时间：</span>
+                <span id="timer">00:00</span>
+            </div>
+            <div class="mistakes">
+                <span>错误：</span>
+                <span id="mistakes">0</span>
+            </div>
+        </div>
+
+        <div class="sudoku-board" id="board"></div>
+
+        <div class="control-buttons">
+            <button id="new-game" class="btn">新游戏</button>
+            <button id="hint" class="btn">提示</button>
+            <button id="check" class="btn">检查</button>
+            <button id="reset" class="btn">重置</button>
+        </div>
+
+        <div class="number-pad" id="number-pad">
+            <button class="number-btn" data-number="1">1</button>
+            <button class="number-btn" data-number="2">2</button>
+            <button class="number-btn" data-number="3">3</button>
+            <button class="number-btn" data-number="4">4</button>
+            <button class="number-btn" data-number="5">5</button>
+            <button class="number-btn" data-number="6">6</button>
+            <button class="number-btn" data-number="7">7</button>
+            <button class="number-btn" data-number="8">8</button>
+            <button class="number-btn" data-number="9">9</button>
+            <button class="number-btn" data-number="0">清除</button>
+        </div>
+    </div>
+
+    <div id="message" class="message hidden"></div>
+
+    <script src="sudoku.js"></script>
+</body>
+</html>
